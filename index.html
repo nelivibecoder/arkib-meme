@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<title>Arkib meme</title>
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="apple-mobile-web-app-title" content="Arkib meme">
+<link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffcf3d,#2a1a0c);--ink:light-dark(#21140a,#ffeec2);--card:light-dark(#fff,#3b2715);--soft:light-dark(#6b4a12,#d9b878);--hot:light-dark(#b8182f,#ff8a7a);--onhot:light-dark(#fff,#2a1a0c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:auto;padding:24px max(16px,4vw) 72px}
+h1{font-size:clamp(32px,7vw,48px);font-weight:800;line-height:1.05;margin:0}
+button,input,textarea{font:inherit;color:inherit}
+button{min-height:44px;border:0;border-radius:10px;padding:8px 16px;font-weight:700;cursor:pointer;background:var(--card)}
+button.main{background:var(--hot);color:var(--onhot)}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<style>
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
+header .row{flex:none;flex-wrap:nowrap}
+#q{width:100%;min-height:56px;border:3px solid var(--ink);border-radius:12px;background:var(--card);padding:8px 16px;font-size:18px}
+#q::placeholder{color:var(--soft);opacity:1}
+#tags{display:flex;gap:8px;overflow-x:auto;padding:12px 3px}
+#tags button{flex:none;font-weight:500;padding:8px 14px}
+#tags [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#info{margin:4px 0 14px;color:var(--soft);font-weight:500}
+#wall{columns:2;column-gap:12px}
+@media(min-width:760px){#wall{columns:3}}@media(min-width:1050px){#wall{columns:4}}
+.meme{display:block;width:100%;padding:0;margin:0 0 12px;break-inside:avoid;overflow:hidden;text-align:left;font-weight:500}
+.meme img,.meme video{display:block;width:100%;min-height:60px}
+.lk{display:block;padding:28px 12px;font-size:20px;line-height:1.2;overflow-wrap:anywhere;background:var(--ink);color:var(--bg)}
+#big .lk,#prev .lk{border-radius:10px;margin-bottom:14px}
+.meme span{display:block;padding:10px 12px;font-size:14px;line-height:1.35;overflow-wrap:anywhere}
+</style>
+<header><h1>Arkib meme</h1><div class="row"><button id="lang"></button><button class="main" id="add" disabled>Tambah</button></div></header>
+<input id="q" type="search" autocomplete="off" aria-label="Cari meme" placeholder="Taip apa yang kau ingat">
+<div id="tags" aria-label="Tapis ikut tag"></div>
+<p id="info" role="status">Tengah buka arkib...</p>
+<div id="wall"></div>
+<button id="out" hidden>Keluar</button>
+</main>
+<dialog id="setup" aria-labelledby="st"><form id="sform"><h2 id="st">Sambung ke GitHub</h2><p>Meme kau disimpan dalam repo private kau sendiri. Paste token GitHub sekali je, dia kekal dalam browser ni.</p><p><a id="mk" target="_blank" rel="noopener" href="https://github.com/settings/personal-access-tokens/new?name=Arkib+meme&description=Simpan+meme&contents=write&expires_in=366">Buat token kat GitHub</a></p><label>Token<input id="token" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_"></label><p class="err" id="serr" role="alert"></p><div class="row"><button class="main" id="conn">Sambung</button><button type="button" id="demo">Cuba dulu</button></div></form></dialog>
+
+<style>
+dialog{width:min(560px,calc(100% - 24px));max-height:calc(100dvh - 24px);border:0;border-radius:16px;padding:18px;background:var(--bg);color:var(--ink);overflow:auto}
+dialog::backdrop{background:#140b04cc}
+dialog h2{font-size:24px;line-height:1.15;margin:0 0 14px}
+label{display:block;font-weight:700;margin-bottom:14px}
+label small{display:block;font-size:14px;font-weight:400;color:var(--soft)}
+label input,label textarea{display:block;width:100%;margin-top:6px;border:2px solid var(--ink);border-radius:10px;background:var(--card);padding:10px 12px;font-weight:400;min-height:44px}
+summary{font-weight:700;min-height:44px;padding:10px 0;cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+#prev img,#prev video,#big img,#big video{display:block;max-width:100%;max-height:55dvh;margin:0 auto 14px;border-radius:10px}
+#prev img,#prev video{max-height:30dvh}
+.err{color:var(--hot);font-weight:700;margin:0 0 12px}.err:empty{display:none}
+#setup a{color:var(--hot);font-weight:700}
+#view p{margin:0 0 10px;overflow-wrap:anywhere;white-space:pre-line}#view a{color:var(--hot);font-weight:700;display:inline-block;padding:8px 0}
+</style>
+<dialog id="edit" aria-labelledby="et"><form id="form">
+<h2 id="et">Tambah meme</h2>
+<div id="prev"></div>
+<label id="filewrap">Gambar atau video<small>Pilih dari phone atau paste gambar. Boleh kosong kalau ada link</small><input id="file" type="file" accept="image/*,video/mp4,video/quicktime,video/webm"></label>
+<label>Link<small>Paste link dari mana-mana app</small><input id="link" type="url" placeholder="https://"></label>
+<label>Apa yang kau ingat<small>Contoh: laki pompuan dalam air, bau nasi kandaq</small><input id="hint"></label>
+<details id="more"><summary>Tambah butiran</summary>
+<label>Teks dalam meme<textarea id="text" rows="2"></textarea></label>
+<label>Apa jadi dalam gambar<textarea id="scene" rows="2"></textarea></label>
+<label>Tag<small>Asingkan dengan koma</small><input id="tag" autocapitalize="off"></label></details>
+<p class="err" id="err" role="alert"></p>
+<div class="row"><button class="main" id="save">Simpan</button><button type="button" id="cancel">Batal</button></div>
+</form></dialog>
+<dialog id="view" aria-label="Meme"><div id="big"></div><div id="det"></div><p class="err" id="verr" role="alert"></p>
+<div class="row"><button class="main" id="close">Tutup</button><button id="ed">Edit</button><button id="again">Ambil preview</button><button id="copy">Copy teks</button><button id="del">Padam</button></div></dialog>
+
+<script>
+{
+const $=i=>document.getElementById(i),F=['text','scene','hint','tag','link'];
+// Malay is the source text; EN maps each phrase to English.
+const EN={
+"Sambung ke GitHub":"Connect to GitHub",
+"Meme kau disimpan dalam repo private kau sendiri. Paste token GitHub sekali je, dia kekal dalam browser ni.":"Your memes are kept in your own private repo. Paste your GitHub token once and it stays in this browser.",
+"Buat token kat GitHub":"Create a token on GitHub","Token":"Token","Sambung":"Connect","Cuba dulu":"Try it first","Keluar":"Log out","Ambil preview":"Get preview",
+"Mod cuba. Meme hilang bila page ditutup.":"Trial mode. Memes disappear when you close the page.",
+"Menyimpan link...":"Saving the link...","Dah simpan. Tengah ambil preview...":"Saved. Getting the preview...","Link ni dah ada dalam arkib.":"This link is already in your archive.",
+"Preview tak dapat diambil. Tekan Edit untuk tambah gambar sendiri.":"Couldn't get a preview. Tap Edit to add your own image.",
+"Token ni salah atau dah expired.":"This token is wrong or has expired.","Token ni tak boleh tulis dalam repo arkib-meme-data. Bagi Contents: Read and write.":"This token can't write to arkib-meme-data. Give it Contents: Read and write.",
+"Repo arkib-meme-data tak jumpa. Pastikan repo tu wujud dan token ada akses.":"Can't find arkib-meme-data. Check it exists and the token can access it.",
+"GitHub tak menjawab. Cek internet dan cuba lagi.":"GitHub isn't answering. Check your internet and try again.",
+"Fail ni terlalu besar. Maksimum 25MB.":"This file is too big. The limit is 25MB.",
+"Arkib meme": "Meme archive",
+"Tambah": "Add",
+"Tambah meme": "Add meme",
+"Edit meme": "Edit meme",
+"Gambar atau video": "Image or video",
+"Pilih dari phone atau paste gambar. Boleh kosong kalau ada link": "Choose from your phone or paste an image. Optional if you add a link",
+"Paste link dari mana-mana app": "Paste a link from any app",
+"Apa yang kau ingat": "What you remember",
+"Contoh: laki pompuan dalam air, bau nasi kandaq": "Example: couple in the water, smells like nasi kandar",
+"Tambah butiran": "More details",
+"Teks dalam meme": "Text in the meme",
+"Apa jadi dalam gambar": "What happens in the image",
+"Tag": "Tags",
+"Asingkan dengan koma": "Separate with commas",
+"Simpan": "Save",
+"Batal": "Cancel",
+"Tutup": "Close",
+"Copy teks": "Copy text",
+"Padam": "Delete",
+"Taip apa yang kau ingat": "Type what you remember",
+"Tengah buka arkib...": "Opening your archive...",
+"Arkib masih kosong. Tekan Tambah untuk simpan meme pertama.": "Nothing here yet. Tap Add to save your first meme.",
+" jumpa": " found",
+" meme dalam arkib": " in the archive",
+"Takde yang kena. Cuba satu perkataan je, atau buang tag.": "No match. Try one word, or clear the tag.",
+"Belum ada nota": "No note yet",
+"Buka post asal": "Open original post",
+"Pilih gambar atau paste link dulu.": "Choose an image or paste a link first.",
+"Isi sekurang-kurangnya satu nota, supaya boleh dicari nanti.": "Write what you remember, so you can find it later.",
+"Menyimpan...": "Saving...",
+"Tak dapat simpan. ": "Couldn't save. ",
+"Cuba lagi.": "Try again.",
+"Gambar ni tak boleh dibaca. Cuba screenshot dia.": "This image can't be read. Try a screenshot of it.",
+"Dah copy": "Copied",
+"Tak dapat copy. Tekan lama pada teks tu.": "Couldn't copy. Press and hold the text.",
+"Betul nak padam?": "Delete for good?",
+"Tak dapat padam. ": "Couldn't delete. ",
+"Arkib lambat nak buka. Pastikan kau dah sign in, lepas tu buka semula page ni.": "This is taking a while. Check you are signed in, then reopen this page.",
+"Arkib tak boleh dibuka kat sini. Sign in ke Claude dulu.": "The archive can't open here. Sign in to Claude first.",
+"Arkib tak dapat dibaca. Buka semula page ni.": "Couldn't read the archive. Reopen this page.",
+"Arkib tak dapat dibuka. Buka semula page ni.": "Couldn't open the archive. Reopen this page."
+};
+let en=false;try{en=localStorage.getItem('lang')==='en'}catch{}
+const L=s=>en&&EN[s]||s,fixed=[];
+for(const w=document.createTreeWalker(document.querySelector('main').parentNode,NodeFilter.SHOW_TEXT);w.nextNode();){const n=w.currentNode,k=n.data.trim();if(EN[k]&&!/SCRIPT|STYLE/.test(n.parentNode.tagName))fixed.push([n,k])}
+const speak=()=>{fixed.forEach(([n,k])=>n.data=L(k));$('q').placeholder=L('Taip apa yang kau ingat');$('lang').textContent=en?'BM':'EN';$('lang').ariaLabel=en?'Tukar ke Bahasa Melayu':'Switch to English';document.documentElement.lang=en?'en':'ms'};
+let token='',demo=false,sha=null,pending='',all=[],tag='',cur=null,file=null,sure=false,loaded=false,busy=false;
+
+// Search: every group holds words that count as the same thing.
+const same=['laki lelaki jantan cowok man guy boy boyfriend','pompuan perempuan pempuan awek cewek girl woman girlfriend','cium bercium kiss kissing kissed','laut sea tasik lake air water sungai river underwater swim berenang','bibir bibiaq mulut lips mouth','kucing cat kitty','anjing dog doggo','nangis menangis cry crying sedih sad','gelak ketawa laugh laughing lol','marah angry mad bengang','makan eat eating food makanan','tidur tido sleep sleeping','kerja keje work working office ofis','duit money ringgit','bau smell busuk stink','tak dak tidak tk x','kereta car','budak kid kids child','terkejut shock shocked surprised'];
+const canon={};same.forEach(g=>{const w=g.split(' ');w.forEach(x=>canon[x]=w[0])});
+const skip=new Set('ada yang yg astu lepas tu ni itu ini dia pastu dan and the a an of is in on dalam dgn dengan kat di meme gambar ayat cam macam mcm lah la je'.split(' '));
+const norm=w=>canon[w]||w.replace(/iaq$/,'ir').replace(/aq$/,'ar').replace(/(.)\1+/g,'$1');
+const words=s=>(s||'').toLowerCase().normalize('NFKD').replace(/[^\p{L}\p{N}]+/gu,' ').trim().split(' ').filter(Boolean);
+const dist=(a,b)=>{let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]!==b[j-1]));p=c}return p[b.length]};
+const hit=(q,w)=>{if(q===w)return 3;if(q.length>2&&w.startsWith(q))return 2;if(q.length>3&&w.includes(q))return 1.5;if(q.length>3&&w.length>3&&dist(q,w)<=(q.length>6?2:1))return 1;return 0};
+const score=(m,qs)=>{let s=0,n=0;const ws=words([m.text,m.scene,m.hint,(m.tags||[]).join(' '),m.post,m.link].join(' ')).map(norm);for(const q of qs){const b=Math.max(0,...ws.map(w=>hit(q,w)));if(b)n++;s+=b}return n>=Math.ceil(qs.length/2)?s:0};
+
+const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e};
+const site=m=>{try{return new URL(m.link).hostname.replace(/^www\./,'')}catch{return 'Link'}};
+const box=m=>el('strong',{className:'lk',textContent:site(m)});
+const near=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){near.unobserve(e.target);e.target.go()}}),{rootMargin:'400px'});
+// Saved files come from the private repo; a remote thumbnail is the fallback.
+const media=(m,full)=>{
+  if(!m.img&&!m.thumb)return box(m);
+  const v=m.kind==='video',e=v?el('video',{muted:!full,controls:!!full,playsInline:true,preload:'metadata'}):el('img',{alt:m.text||m.hint||m.post||'Meme'});
+  e.onerror=()=>e.replaceWith(box(m));
+  if(!m.img){e.src=m.thumb;return e}
+  e.go=()=>blobUrl(m.img).then(u=>e.src=u+(v&&!full?'#t=0.1':'')).catch(()=>e.replaceWith(box(m)));
+  full?e.go():near.observe(e);return e
+};
+
+function draw(){
+  if(!loaded)return;
+  const count={};all.forEach(m=>(m.tags||[]).forEach(t=>count[t]=(count[t]||0)+1));
+  if(tag&&!count[tag])tag='';
+  $('tags').replaceChildren(...Object.keys(count).sort((a,b)=>count[b]-count[a]||a.localeCompare(b)).map(t=>{const b=el('button',{textContent:t,onclick(){tag=tag===t?'':t;draw()}});b.setAttribute('aria-pressed',t===tag);return b}));
+  let qs=words($('q').value);const use=qs.filter(w=>!skip.has(w));qs=(use.length?use:qs).map(norm);
+  let list=all.filter(m=>!tag||(m.tags||[]).includes(tag));
+  if(qs.length)list=list.map(m=>[score(m,qs),m]).filter(x=>x[0]).sort((a,b)=>b[0]-a[0]).map(x=>x[1]);
+  $('info').textContent=!all.length?L('Arkib masih kosong. Tekan Tambah untuk simpan meme pertama.'):list.length?(qs.length||tag?list.length+L(' jumpa'):list.length+L(' meme dalam arkib')):L('Takde yang kena. Cuba satu perkataan je, atau buang tag.');
+  $('wall').replaceChildren(...list.map(m=>el('button',{className:'meme',onclick(){show(m)}},media(m),el('span',{textContent:m.hint||m.text||m.scene||m.post||L('Belum ada nota')}))));
+}
+function show(m){
+  cur=m;sure=false;$('del').textContent=L('Padam');$('verr').textContent='';$('copy').textContent=L('Copy teks');$('copy').hidden=!m.text;$('again').hidden=!m.link||!!m.img;
+  $('big').replaceChildren(media(m,true));
+  $('det').replaceChildren(...[m.hint,m.text,m.scene,m.post,(m.tags||[]).join(', ')].filter(Boolean).map(t=>el('p',{textContent:t})));
+  if(/^https:\/\//.test(m.link||''))$('det').append(el('a',{href:m.link,target:'_blank',rel:'noopener',textContent:L('Buka post asal')}));
+  $('view').showModal();
+}
+function open(m,vals){
+  cur=m;file=null;$('form').reset();$('err').textContent='';
+  $('et').textContent=L(m?'Edit meme':'Tambah meme');$('filewrap').hidden=!!m?.img;
+  $('prev').replaceChildren(...(m?[media(m)]:[]));
+  const v=vals||(m?{...m,tag:(m.tags||[]).join(', ')}:{});F.forEach(k=>$(k).value=v[k]||'');
+  $('more').open=!!(v.text||v.scene||v.tag);$('save').textContent=L('Simpan');
+  $('edit').showModal();
+}
+function pick(f){
+  if(!f)return;file=f;$('err').textContent='';const src=URL.createObjectURL(f);
+  $('prev').replaceChildren(f.type.startsWith('video')?el('video',{src,muted:true,controls:true,playsInline:true}):el('img',{src,alt:'Pratonton'}));
+}
+// Photos are shrunk to JPEG; GIFs and videos are kept as they are.
+async function shrink(f){
+  if(f.type==='image/gif'||f.type.startsWith('video'))return f;
+  const u=URL.createObjectURL(f);
+  try{const i=new Image();i.src=u;await i.decode();const k=Math.min(1,1600/Math.max(i.naturalWidth,i.naturalHeight)),c=el('canvas',{width:Math.round(i.naturalWidth*k),height:Math.round(i.naturalHeight*k)}),x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);
+    const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.88));if(!b)throw Error('Gambar ni tak boleh dibaca. Cuba screenshot dia.');return b}
+  catch(e){throw Error('Gambar ni tak boleh dibaca. Cuba screenshot dia.')}
+  finally{URL.revokeObjectURL(u)}
+}
+$('form').onsubmit=async e=>{
+  e.preventDefault();if(busy)return;
+  const link=$('link').value.trim();
+  if(!cur?.img&&!file&&!link){$('err').textContent=L('Pilih gambar atau paste link dulu.');return}
+  if(!link&&!F.slice(0,4).some(k=>$(k).value.trim())){$('err').textContent=L('Isi sekurang-kurangnya satu nota, supaya boleh dicari nanti.');return}
+  busy=true;$('save').disabled=true;$('save').textContent=L('Menyimpan...');$('err').textContent='';
+  try{
+    const d={};['text','scene','hint','link'].forEach(k=>d[k]=$(k).value.trim());
+    d.tags=[...new Set($('tag').value.toLowerCase().split(',').map(t=>t.trim()).filter(Boolean))];
+    const id=cur?.id||newId(),fetchIt=d.link&&!file&&!cur?.img&&d.link!==cur?.link;
+    if(file){d.img=await putFile(id,await shrink(file));d.kind=file.type.startsWith('video')?'video':'image'}
+    await save(l=>{const o=l.find(m=>m.id===id);if(o)Object.assign(o,d);else l.unshift({id,at:Date.now(),kind:'image',...d})});
+    if(fetchIt)preview(id,d.link);
+    $('edit').close();
+  }catch(x){$('err').textContent=L('Tak dapat simpan. ')+L(x.message||'Cuba lagi.')}
+  busy=false;$('save').disabled=false;$('save').textContent=L('Simpan');
+};
+$('file').onchange=e=>pick(e.target.files[0]);
+$('edit').addEventListener('paste',e=>{const f=[...e.clipboardData.files].find(f=>/^(image|video)\//.test(f.type));if(f&&!cur?.img){e.preventDefault();pick(f)}});
+$('add').onclick=()=>open(null);$('cancel').onclick=()=>$('edit').close();$('close').onclick=()=>$('view').close();
+$('view').onclose=()=>$('big').replaceChildren();
+$('ed').onclick=()=>{const m=cur;$('view').close();open(m)};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(cur.text);$('copy').textContent=L('Dah copy')}catch{$('verr').textContent=L('Tak dapat copy. Tekan lama pada teks tu.')}};
+$('del').onclick=async()=>{
+  if(!sure){sure=true;$('del').textContent=L('Betul nak padam?');return}
+const m=cur;try{await save(l=>l.filter(x=>x.id!==m.id));$('view').close();if(m.img)dropFile(m.img)}catch(x){$('verr').textContent=L('Tak dapat padam. ')+L(x.message||'')}
+};
+$('q').oninput=draw;
+$('lang').onclick=()=>{en=!en;try{localStorage.setItem('lang',en?'en':'ms')}catch{}speak();draw()};
+speak();
+
+// ---- Storage: a private GitHub repo holds memes.json and the img folder.
+const REPO='nelivibecoder/arkib-meme-data',files=new Map(),wait=ms=>new Promise(r=>setTimeout(r,ms));
+const newId=()=>'m'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+async function api(path,o={}){
+  let q;try{q=await fetch('https://api.github.com/repos/'+REPO+path,{cache:'no-store',method:o.method||'GET',body:o.body&&JSON.stringify(o.body),headers:{Authorization:'Bearer '+token,Accept:o.accept||'application/vnd.github+json'}})}
+  catch{throw Error('GitHub tak menjawab. Cek internet dan cuba lagi.')}
+  if(q.ok)return q;
+  throw Object.assign(Error(q.status===401?'Token ni salah atau dah expired.':q.status===403?'Token ni tak boleh tulis dalam repo arkib-meme-data. Bagi Contents: Read and write.':q.status===404?'Repo arkib-meme-data tak jumpa. Pastikan repo tu wujud dan token ada akses.':'GitHub '+q.status),{status:q.status});
+}
+const b64=blob=>new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(f.result.split(',')[1]);f.onerror=no;f.readAsDataURL(blob)});
+const plain=t=>new TextDecoder().decode(Uint8Array.from(atob(t.replace(/\s/g,'')),c=>c.charCodeAt(0)));
+async function load(){
+  if(demo)return structuredClone(all);
+  try{const f=await(await api('/contents/memes.json')).json();
+    const c=f.content||(await(await api('/git/blobs/'+f.sha)).json()).content;sha=f.sha;return JSON.parse(plain(c))}
+  catch(e){if(e.status!==404)throw e;sha=null;return[]}
+}
+const put=l=>{all=l.sort((a,b)=>(b.at||0)-(a.at||0));loaded=true;draw()};
+let line=Promise.resolve();
+// Each save rereads the file first, so two devices never overwrite each other.
+function save(change){
+  const job=line.then(async()=>{for(let i=0;;i++){
+    const l=await load(),next=change(l);const list=Array.isArray(next)?next:l;
+    if(demo)return put(list);
+    try{const q=await(await api('/contents/memes.json',{method:'PUT',body:{message:'Kemas kini arkib',content:await b64(new Blob([JSON.stringify(list,null,1)])),...(sha?{sha}:{})}})).json();sha=q.content.sha;return put(list)}
+    catch(e){if(i>3||![409,422].includes(e.status))throw e;await wait(400*(i+1))}
+  }});
+  line=job.catch(()=>{});return job;
+}
+const types={jpg:'image/jpeg',png:'image/png',gif:'image/gif',webp:'image/webp',mp4:'video/mp4',mov:'video/quicktime',webm:'video/webm'};
+async function putFile(id,blob){
+  if(blob.size>25e6)throw Error('Fail ni terlalu besar. Maksimum 25MB.');
+  const ext=Object.keys(types).find(k=>types[k]===blob.type)||'jpg',path='img/'+id+'-'+Date.now().toString(36)+'.'+ext;
+  files.set(path,Promise.resolve(URL.createObjectURL(blob)));if(demo)return path;
+  const job=line.then(async()=>{for(let i=0;;i++)try{await api('/contents/'+path,{method:'PUT',body:{message:'Tambah gambar',content:await b64(blob)}});return path}catch(e){if(i>3||e.status!==409)throw e;await wait(400*(i+1))}});
+  line=job.catch(()=>{});return job;
+}
+function dropFile(path){if(demo)return;line=line.then(async()=>{const f=await(await api('/contents/'+path)).json();await api('/contents/'+path,{method:'DELETE',body:{message:'Padam gambar',sha:f.sha}})}).catch(()=>{})}
+function blobUrl(path){
+  if(!files.has(path)){const p=(async()=>URL.createObjectURL(new Blob([await(await api('/contents/'+path,{accept:'application/vnd.github.raw+json'})).arrayBuffer()],{type:types[path.split('.').pop()]})))();p.catch(()=>files.delete(path));files.set(path,p)}
+  return files.get(path);
+}
+
+// ---- Previews: FxTwitter reads tweets, Microlink reads other sites.
+const ask=u=>fetch(u,{signal:AbortSignal.timeout(20000)}).then(q=>{if(!q.ok)throw Error(q.status);return q});
+async function peek(link){
+  const t=link.match(/^https?:\/\/(?:www\.|mobile\.)?(?:x|twitter)\.com\/([^/]+)\/status\/(\d+)/);let post='',pic='';
+  if(t){const w=(await(await ask('https://api.fxtwitter.com/'+t[1]+'/status/'+t[2])).json()).tweet,md=w.media||w.quote?.media;post=w.text||'';pic=md?.photos?.[0]?.url||md?.videos?.[0]?.thumbnail_url||''}
+  else{const d=(await(await ask('https://api.microlink.io/?url='+encodeURIComponent(link))).json()).data;post=d.title||d.description||'';pic=d.image?.url||''}
+  let blob=null;if(/^https:\/\//.test(pic))try{const b=await(await ask(pic)).blob();if(b.type.startsWith('image/'))blob=await shrink(b)}catch{}
+  return{post:post.slice(0,600),thumb:/^https:\/\//.test(pic)?pic:'',blob};
+}
+async function preview(id,link){
+  $('info').textContent=L('Dah simpan. Tengah ambil preview...');
+  try{const p=await peek(link),d={post:p.post,thumb:p.thumb};
+    if(p.blob&&!all.find(m=>m.id===id)?.img)d.img=await putFile(id,p.blob);
+    await save(l=>{const m=l.find(m=>m.id===id);if(m){if(m.img)delete d.img;Object.assign(m,d)}});
+    const m=all.find(m=>m.id===id);if(m&&cur?.id===id&&$('edit').open&&!file){cur=m;$('filewrap').hidden=!!m.img;$('prev').replaceChildren(media(m,true))}
+    if(!p.thumb)$('info').textContent=L('Preview tak dapat diambil. Tekan Edit untuk tambah gambar sendiri.');
+  }catch{$('info').textContent=L('Preview tak dapat diambil. Tekan Edit untuk tambah gambar sendiri.')}
+}
+$('again').onclick=()=>{const m=cur;$('view').close();preview(m.id,m.link)};
+
+// ---- The iPhone Shortcut opens  .../arkib-meme/#add=<link>
+const tidy=t=>{try{t=decodeURIComponent(t)}catch{}const u=t.match(/https?:\/\/\S+/)?.[0];if(!u)return'';return /^https?:\/\/(www\.|mobile\.)?(x|twitter)\.com\//.test(u)?u.split(/[?#]/)[0]:u};
+async function shared(){
+  if(location.hash.startsWith('#add=')){pending=tidy(location.href.split('#add=')[1]);history.replaceState(null,'',location.pathname)}
+  if(!pending||!loaded)return;
+  const link=pending;pending='';
+  for(const d of['edit','view'])if($(d).open)$(d).close();
+  const old=all.find(m=>m.link===link);
+  if(old){open(old);$('err').textContent=L('Link ni dah ada dalam arkib.');return}
+  $('info').textContent=L('Menyimpan link...');
+  const id=newId();
+  try{await save(l=>{l.unshift({id,at:Date.now(),kind:'image',text:'',scene:'',hint:'',tags:[],link})});open(all.find(m=>m.id===id));$('hint').focus();preview(id,link)}
+  catch(e){open(null,{link});$('err').textContent=L('Tak dapat simpan. ')+L(e.message)}
+}
+addEventListener('hashchange',shared);
+
+async function start(){
+  try{put(await load());$('add').disabled=false;$('out').hidden=demo;if(demo)$('info').textContent=L('Mod cuba. Meme hilang bila page ditutup.');shared()}
+  catch(e){if(e.status===401){try{localStorage.removeItem('arkib-token')}catch{}$('setup').showModal();$('serr').textContent=L(e.message)}else $('info').textContent=L(e.message)}
+}
+$('setup').oncancel=e=>e.preventDefault();
+$('sform').onsubmit=async e=>{
+  e.preventDefault();token=$('token').value.trim();$('serr').textContent='';$('conn').disabled=true;
+  try{if(!token)throw Error('Token ni salah atau dah expired.');await api('');try{localStorage.setItem('arkib-token',token)}catch{}$('token').value='';demo=false;$('setup').close();await start()}
+  catch(x){$('serr').textContent=L(x.message)}
+  $('conn').disabled=false;
+};
+$('demo').onclick=()=>{demo=true;$('setup').close();start()};
+$('out').onclick=()=>{try{localStorage.removeItem('arkib-token')}catch{}location.reload()};
+try{token=localStorage.getItem('arkib-token')||''}catch{}
+if(location.hash.startsWith('#add='))shared();
+if(token)start();else{$('info').textContent='';$('setup').showModal()}
+// Pick up memes saved elsewhere when the page comes back into view.
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&token&&loaded&&!demo&&!busy&&!$('edit').open)line=line.then(async()=>put(await load())).catch(()=>{})});
+}
+</script>
+</body>
+</html>
