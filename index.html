@@ -46,6 +46,11 @@ h1{font-size:26px;font-weight:800;line-height:1.1}
 .pic img,.pic video{display:block;width:100%;min-height:90px;max-height:340px;object-fit:cover}
 .play::after{content:"";position:absolute;right:10px;bottom:10px;width:32px;height:32px;border-radius:50%;background:#000a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M12.5 10v12l10-6z' fill='%23fff'/%3E%3C/svg%3E")}
 .cap{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;margin:7px 4px 0;font-size:14px;line-height:1.35;overflow-wrap:anywhere}
+.cell{position:relative}
+.pasta{display:block;padding:14px 14px 58px;border-radius:14px;background:var(--fill)}
+.pasta span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:9;overflow:hidden;white-space:pre-line;overflow-wrap:anywhere;font-size:15px;line-height:1.4}
+.quick{min-height:44px;padding:6px 16px;font-size:14px}
+.cell.t{display:grid}.cell.t .meme{grid-area:1/1}.cell.t .quick{grid-area:1/1;place-self:end start;margin:0 0 8px 10px}
 .lk{display:grid;place-items:center;min-height:130px;padding:16px;text-align:center;font-size:17px;overflow-wrap:anywhere}
 #add{position:fixed;z-index:3;right:max(18px,env(safe-area-inset-right));bottom:calc(22px + env(safe-area-inset-bottom));width:62px;height:62px;padding:0;border-radius:50%;display:grid;place-items:center;box-shadow:0 4px 16px #0005}
 #out{display:block;margin:36px auto 0;background:none;color:var(--soft);font-size:14px}
@@ -81,7 +86,9 @@ summary{min-height:44px;padding:10px 0;color:var(--soft);cursor:pointer}
 #det p{color:var(--soft);margin-bottom:8px;overflow-wrap:anywhere;white-space:pre-line}
 #det p:first-child{color:var(--ink);font-size:21px;line-height:1.25;font-weight:700}
 #det a{display:grid;place-items:center;min-height:50px;margin:16px 0 10px;border-radius:25px;background:var(--sun);color:#171614;font-weight:700;text-decoration:none}
-#view .row button{flex:1 1 auto}#del{color:var(--hot)}
+#det .post{color:var(--ink);font-size:17px;line-height:1.45;font-weight:400;padding:14px;border-radius:14px;background:var(--fill);-webkit-user-select:text;user-select:text}
+#view .row button{flex:1 1 auto}#view.txt #det a{background:var(--fill);color:var(--ink)}#view #copy{order:-1;flex-basis:100%;min-height:50px;border-radius:25px}
+#big:empty{display:none}#del{color:var(--hot)}
 .round{width:44px;padding:0;display:grid;place-items:center}
 .err{color:var(--hot);font-weight:500;margin:0 0 12px}.err:empty{display:none}
 </style>
@@ -91,6 +98,7 @@ summary{min-height:44px;padding:10px 0;color:var(--soft);cursor:pointer}
 <div id="prev"></div>
 <label id="filewrap">Pilih gambar atau video<small>Boleh kosong kalau ada link</small><input id="file" type="file" accept="image/*,video/mp4,video/quicktime,video/webm"></label>
 <label>Apa yang kau ingat<input id="hint" autocomplete="off" placeholder="bau nasi kandaq"></label>
+<label>Copypasta<small>Teks dari post masuk sini sendiri. Boleh paste teks lain juga</small><textarea id="post" rows="3"></textarea></label>
 <label>Link<input id="link" type="url" autocomplete="off" placeholder="https://"></label>
 <details id="more"><summary>Tambah butiran</summary>
 <label>Teks dalam meme<textarea id="text" rows="2"></textarea></label>
@@ -103,7 +111,7 @@ summary{min-height:44px;padding:10px 0;color:var(--soft);cursor:pointer}
 
 <script>
 {
-const $=i=>document.getElementById(i),F=['text','scene','hint','tag','link'];
+const $=i=>document.getElementById(i),F=['post','text','scene','hint','tag','link'];
 // Malay is the source text; EN maps each phrase to English.
 const EN={
 "Sambung ke GitHub":"Connect to GitHub",
@@ -143,7 +151,7 @@ const EN={
 "Takde yang kena. Cuba satu perkataan je, atau buang tag.": "No match. Try one word, or clear the tag.",
 "Belum ada nota": "No note yet",
 "Buka post asal": "Open original post",
-"Pilih gambar atau paste link dulu.": "Choose an image or paste a link first.",
+"Pilih gambar, atau paste link atau teks dulu.":"Choose an image, or paste a link or text first.","Copypasta":"Copypasta","Copy":"Copy","Teks dari post masuk sini sendiri. Boleh paste teks lain juga":"Text from the post fills in by itself. You can paste other text too",
 "Isi sekurang-kurangnya satu nota, supaya boleh dicari nanti.": "Write what you remember, so you can find it later.",
 "Menyimpan...": "Saving...",
 "Tak dapat simpan. ": "Couldn't save. ",
@@ -189,31 +197,39 @@ const media=(m,full)=>{
 };
 
 const wide=()=>innerWidth>=1050?4:innerWidth>=700?3:2,film=m=>m.kind==='video'||/video_thumb|\/video\/|tiktok|youtu/.test((m.thumb||'')+(m.link||''));
+const PASTA='*copypasta';
+const isText=m=>!m.img&&!m.thumb&&!!m.post;
+const copyTo=async(t,b)=>{try{await navigator.clipboard.writeText(t);b.textContent=L('Dah copy');setTimeout(()=>b.textContent=L('Copy'),1600)}catch{b.textContent=L('Cuba lagi.')}};
+function card(m){
+  if(isText(m)){const b=el('button',{className:'quick main',textContent:L('Copy'),onclick(){copyTo(m.post,b)}});
+    return el('div',{},el('div',{className:'cell t'},el('button',{className:'meme',onclick(){show(m)}},el('span',{className:'pasta'},el('span',{textContent:m.post}))),b),...(m.hint?[el('span',{className:'cap',textContent:m.hint})]:[]))}
+  return el('button',{className:'meme',onclick(){show(m)}},el('span',{className:'pic'+(film(m)?' play':'')},media(m)),el('span',{className:'cap',textContent:m.hint||m.text||m.scene||m.post||L('Belum ada nota')}));
+}
 let last=wide();addEventListener('resize',()=>{if(wide()!==last){last=wide();draw()}});
 function draw(){
   if(!loaded)return;
   const count={};all.forEach(m=>(m.tags||[]).forEach(t=>count[t]=(count[t]||0)+1));
-  if(tag&&!count[tag])tag='';
-  $('tags').replaceChildren(...Object.keys(count).sort((a,b)=>count[b]-count[a]||a.localeCompare(b)).map(t=>{const b=el('button',{textContent:t,onclick(){tag=tag===t?'':t;draw()}});b.setAttribute('aria-pressed',t===tag);return b}));
+  const texts=all.some(isText);if(tag&&(tag===PASTA?!texts:!count[tag]))tag='';
+  $('tags').replaceChildren(...[...(texts?[PASTA]:[]),...Object.keys(count).sort((a,b)=>count[b]-count[a]||a.localeCompare(b))].map(t=>{const b=el('button',{textContent:t===PASTA?L('Copypasta'):t,onclick(){tag=tag===t?'':t;draw()}});b.setAttribute('aria-pressed',t===tag);return b}));
   let qs=words($('q').value);const use=qs.filter(w=>!skip.has(w));qs=(use.length?use:qs).map(norm);
-  let list=all.filter(m=>!tag||(m.tags||[]).includes(tag));
+  let list=all.filter(m=>!tag||(tag===PASTA?isText(m):(m.tags||[]).includes(tag)));
   if(qs.length)list=list.map(m=>[score(m,qs),m]).filter(x=>x[0]).sort((a,b)=>b[0]-a[0]).map(x=>x[1]);
   $('info').textContent=!all.length?L('Arkib masih kosong. Tekan + untuk simpan meme pertama.'):list.length?(qs.length||tag?list.length+L(' jumpa'):list.length+L(' meme dalam arkib')):L('Takde yang kena. Cuba satu perkataan je, atau buang tag.');
   const cols=Array.from({length:wide()},()=>el('div',{className:'col'}));
-  list.forEach((m,i)=>cols[i%cols.length].append(el('button',{className:'meme',onclick(){show(m)}},el('span',{className:'pic'+(film(m)?' play':'')},media(m)),el('span',{className:'cap',textContent:m.hint||m.text||m.scene||m.post||L('Belum ada nota')}))));
+  list.forEach((m,i)=>cols[i%cols.length].append(card(m)));
   $('wall').replaceChildren(...cols);
 }
 function show(m){
-  cur=m;sure=false;$('del').textContent=L('Padam');$('verr').textContent='';$('copy').textContent=L('Copy teks');$('copy').hidden=!m.text;$('again').hidden=!m.link||!!m.img;
-  $('big').replaceChildren(media(m,true));
-  $('det').replaceChildren(...[m.hint,m.text,m.scene,m.post,(m.tags||[]).join(', ')].filter(Boolean).map(t=>el('p',{textContent:t})));
+  cur=m;sure=false;$('del').textContent=L('Padam');$('verr').textContent='';$('copy').textContent=L('Copy teks');$('copy').hidden=!(m.post||m.text);$('copy').className=isText(m)?'main':'';$('again').hidden=!m.link||!!m.img||isText(m);$('view').className=isText(m)?'txt':'';
+  $('big').replaceChildren(...(isText(m)?[]:[media(m,true)]));
+  $('det').replaceChildren(...[m.hint,m.text,m.scene].filter(Boolean).map(t=>el('p',{textContent:t})),...(m.post?[el('p',{className:'post',textContent:m.post})]:[]),...((m.tags||[]).length?[el('p',{textContent:m.tags.join(', ')})]:[]));
   if(/^https:\/\//.test(m.link||''))$('det').append(el('a',{href:m.link,target:'_blank',rel:'noopener',textContent:L('Buka post asal')}));
-  $('view').showModal();
+  $('view').showModal();$('view').scrollTop=0;
 }
 function open(m,vals){
   cur=m;file=null;$('form').reset();$('err').textContent='';
   $('et').textContent=L(m?'Edit meme':'Tambah meme');$('filewrap').hidden=!!m?.img;
-  $('prev').replaceChildren(...(m?[media(m)]:[]));
+  $('prev').replaceChildren(...(m&&!isText(m)?[media(m)]:[]));
   const v=vals||(m?{...m,tag:(m.tags||[]).join(', ')}:{});F.forEach(k=>$(k).value=v[k]||'');
   $('more').open=!!(v.text||v.scene||v.tag);$('save').textContent=L('Simpan');
   $('edit').showModal();
@@ -234,11 +250,11 @@ async function shrink(f){
 $('form').onsubmit=async e=>{
   e.preventDefault();if(busy)return;
   const link=$('link').value.trim();
-  if(!cur?.img&&!file&&!link){$('err').textContent=L('Pilih gambar atau paste link dulu.');return}
-  if(!link&&!F.slice(0,4).some(k=>$(k).value.trim())){$('err').textContent=L('Isi sekurang-kurangnya satu nota, supaya boleh dicari nanti.');return}
+  if(!cur?.img&&!file&&!link&&!$('post').value.trim()){$('err').textContent=L('Pilih gambar, atau paste link atau teks dulu.');return}
+  if(!link&&!F.slice(0,5).some(k=>$(k).value.trim())){$('err').textContent=L('Isi sekurang-kurangnya satu nota, supaya boleh dicari nanti.');return}
   busy=true;$('save').disabled=true;$('save').textContent=L('Menyimpan...');$('err').textContent='';
   try{
-    const d={};['text','scene','hint','link'].forEach(k=>d[k]=$(k).value.trim());
+    const d={};['post','text','scene','hint','link'].forEach(k=>d[k]=$(k).value.trim());
     d.tags=[...new Set($('tag').value.toLowerCase().split(',').map(t=>t.trim()).filter(Boolean))];
     const id=cur?.id||newId(),fetchIt=d.link&&!file&&!cur?.img&&d.link!==cur?.link;
     if(file){d.img=await putFile(id,await shrink(file));d.kind=file.type.startsWith('video')?'video':'image'}
@@ -253,7 +269,7 @@ $('edit').addEventListener('paste',e=>{const f=[...e.clipboardData.files].find(f
 $('add').onclick=()=>open(null);$('cancel').onclick=()=>$('edit').close();$('close').onclick=()=>$('view').close();
 $('view').onclose=()=>$('big').replaceChildren();
 $('ed').onclick=()=>{const m=cur;$('view').close();open(m)};
-$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(cur.text);$('copy').textContent=L('Dah copy')}catch{$('verr').textContent=L('Tak dapat copy. Tekan lama pada teks tu.')}};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(cur.post||cur.text);$('copy').textContent=L('Dah copy')}catch{$('verr').textContent=L('Tak dapat copy. Tekan lama pada teks tu.')}};
 $('del').onclick=async()=>{
   if(!sure){sure=true;$('del').textContent=L('Betul nak padam?');return}
 const m=cur;try{await save(l=>l.filter(x=>x.id!==m.id));$('view').close();if(m.img)dropFile(m.img)}catch(x){$('verr').textContent=L('Tak dapat padam. ')+L(x.message||'')}
@@ -310,34 +326,36 @@ const ask=u=>fetch(u,{signal:AbortSignal.timeout(20000)}).then(q=>{if(!q.ok)thro
 async function peek(link){
   const t=link.match(/^https?:\/\/(?:www\.|mobile\.)?(?:x|twitter)\.com\/([^/]+)\/status\/(\d+)/);let post='',pic='';
   if(t){const w=(await(await ask('https://api.fxtwitter.com/'+t[1]+'/status/'+t[2])).json()).tweet,md=w.media||w.quote?.media;post=w.text||'';pic=md?.photos?.[0]?.url||md?.videos?.[0]?.thumbnail_url||''}
-  else{const d=(await(await ask('https://api.microlink.io/?url='+encodeURIComponent(link))).json()).data;post=d.title||d.description||'';pic=d.image?.url||''}
+  else{const d=(await(await ask('https://api.microlink.io/?url='+encodeURIComponent(link))).json()).data;post=[d.title,d.description].map(x=>x||'').sort((a,b)=>b.length-a.length)[0];pic=d.image?.url||''}
   let blob=null;if(/^https:\/\//.test(pic))try{const b=await(await ask(pic)).blob();if(b.type.startsWith('image/'))blob=await shrink(b)}catch{}
-  return{post:post.slice(0,600),thumb:/^https:\/\//.test(pic)?pic:'',blob};
+  return{post:post.slice(0,20000),thumb:/^https:\/\//.test(pic)?pic:'',blob};
 }
 async function preview(id,link){
   $('info').textContent=L('Dah simpan. Tengah ambil preview...');
   try{const p=await peek(link),d={post:p.post,thumb:p.thumb};
     if(p.blob&&!all.find(m=>m.id===id)?.img)d.img=await putFile(id,p.blob);
-    await save(l=>{const m=l.find(m=>m.id===id);if(m){if(m.img)delete d.img;Object.assign(m,d)}});
-    const m=all.find(m=>m.id===id);if(m&&cur?.id===id&&$('edit').open&&!file){cur=m;$('filewrap').hidden=!!m.img;$('prev').replaceChildren(media(m,true))}
-    if(!p.thumb)$('info').textContent=L('Preview tak dapat diambil. Tekan Edit untuk tambah gambar sendiri.');
+    await save(l=>{const m=l.find(m=>m.id===id);if(m){if(m.img)delete d.img;Object.assign(m,d,{post:m.post||d.post})}});
+    const m=all.find(m=>m.id===id);if(m&&cur?.id===id&&$('edit').open&&!file){cur=m;$('filewrap').hidden=!!m.img;$('prev').replaceChildren(...(isText(m)?[]:[media(m,true)]));if(!$('post').value)$('post').value=m.post||''}
+    if(!p.thumb&&!p.post)$('info').textContent=L('Preview tak dapat diambil. Tekan Edit untuk tambah gambar sendiri.');
   }catch{$('info').textContent=L('Preview tak dapat diambil. Tekan Edit untuk tambah gambar sendiri.')}
 }
 $('again').onclick=()=>{const m=cur;$('view').close();preview(m.id,m.link)};
 
 // ---- The iPhone Shortcut opens  .../arkib-meme/#add=<link>
 const tidy=t=>{try{t=decodeURIComponent(t)}catch{}const u=t.match(/https?:\/\/\S+/)?.[0];if(!u)return'';return /^https?:\/\/(www\.|mobile\.)?(x|twitter)\.com\//.test(u)?(u.match(/^.*?\/status\/\d+/)?.[0]||u.split(/[?#]/)[0]):u};
+let sharedText='';
 async function shared(){
-  if(location.hash.startsWith('#add=')){pending=tidy(location.href.split('#add=')[1]);history.replaceState(null,'',location.pathname)}
-  if(!pending||!loaded)return;
-  const link=pending;pending='';
+  if(location.hash.startsWith('#add=')){const raw=location.href.slice(location.href.indexOf('#add=')+5);let t=raw;try{t=decodeURIComponent(raw)}catch{}
+    pending=tidy(raw);const rest=t.replace(/https?:\/\/\S+/,'').trim();sharedText=!pending||rest.length>60?t.trim():'';history.replaceState(null,'',location.pathname)}
+  if(!(pending||sharedText)||!loaded)return;
+  const link=pending,post=sharedText;pending=sharedText='';
   for(const d of['edit','view'])if($(d).open)$(d).close();
-  const old=all.find(m=>m.link&&tidy(m.link)===link);
+  const old=all.find(m=>link?m.link&&tidy(m.link)===link:m.post===post);
   if(old){open(old);$('err').textContent=L('Link ni dah ada dalam arkib.');return}
   $('info').textContent=L('Menyimpan link...');
   const id=newId();
-  try{await save(l=>{l.unshift({id,at:Date.now(),kind:'image',text:'',scene:'',hint:'',tags:[],link})});open(all.find(m=>m.id===id));$('hint').focus();preview(id,link)}
-  catch(e){open(null,{link});$('err').textContent=L('Tak dapat simpan. ')+L(e.message)}
+  try{await save(l=>{l.unshift({id,at:Date.now(),kind:'image',text:'',scene:'',hint:'',tags:[],link,post})});open(all.find(m=>m.id===id));$('hint').focus();if(link)preview(id,link)}
+  catch(e){open(null,{link,post});$('err').textContent=L('Tak dapat simpan. ')+L(e.message)}
 }
 addEventListener('hashchange',shared);
 
