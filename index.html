@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Arkib meme</title>
+<meta name="version" content="5">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
 <meta name="apple-mobile-web-app-title" content="Arkib meme">
@@ -67,7 +68,8 @@ h1{font-size:26px;font-weight:800;line-height:1.1}
 
 <style>
 dialog{width:100%;max-width:none;height:100dvh;max-height:none;margin:0;border:0;padding:0 16px calc(24px + env(safe-area-inset-bottom));background:var(--bg);color:var(--ink);overflow:auto;overscroll-behavior:contain}
-dialog::backdrop{background:#000b}
+dialog::backdrop{background:#000b}dialog:focus{outline:0}
+@media(max-width:699px){#edit::backdrop,#view::backdrop{background:var(--bg)}}
 #setup{height:fit-content;margin:auto;width:calc(100% - 32px);max-width:440px;border-radius:22px;padding:22px}
 @media(min-width:700px){#edit,#view{height:fit-content;max-height:92dvh;max-width:520px;margin:auto;border-radius:22px}}
 .bar{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 -16px;padding:max(10px,env(safe-area-inset-top)) 12px 10px;background:var(--bg)}
@@ -92,7 +94,7 @@ summary{min-height:44px;padding:10px 0;color:var(--soft);cursor:pointer}
 .round{width:44px;padding:0;display:grid;place-items:center}
 .err{color:var(--hot);font-weight:500;margin:0 0 12px}.err:empty{display:none}
 </style>
-<dialog id="edit" aria-labelledby="et"><form id="form" novalidate>
+<dialog id="edit" tabindex="-1" autofocus aria-labelledby="et"><form id="form" novalidate>
 <div class="bar"><button type="button" id="cancel">Batal</button><h2 id="et">Tambah meme</h2><button class="main" id="save">Simpan</button></div>
 <p class="err" id="err" role="alert"></p>
 <div id="prev"></div>
@@ -105,7 +107,7 @@ summary{min-height:44px;padding:10px 0;color:var(--soft);cursor:pointer}
 <label>Apa jadi dalam gambar<textarea id="scene" rows="2"></textarea></label>
 <label>Tag<small>Asingkan dengan koma</small><input id="tag" autocapitalize="off" autocomplete="off"></label></details>
 </form></dialog>
-<dialog id="view" aria-label="Meme"><div class="bar"><button class="round" id="close" aria-label="Tutup"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></div>
+<dialog id="view" tabindex="-1" autofocus aria-label="Meme"><div class="bar"><button class="round" id="close" aria-label="Tutup"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></div>
 <div id="big"></div><div id="det"></div><p class="err" id="verr" role="alert"></p>
 <div class="row"><button id="ed">Edit</button><button id="again">Ambil preview</button><button id="copy">Copy teks</button><button id="del">Padam</button></div></dialog>
 
@@ -375,6 +377,11 @@ $('out').onclick=()=>{try{localStorage.removeItem('arkib-token')}catch{}location
 try{token=localStorage.getItem('arkib-token')||''}catch{}
 if(location.hash.startsWith('#add='))shared();
 if(token)start();else{$('info').textContent='';$('setup').showModal()}
+// Safari can keep an old copy of this page: check for a newer version and load it once.
+(async()=>{try{
+  const mine=document.querySelector('meta[name=version]').content,t=await(await fetch(location.pathname,{cache:'no-cache'})).text(),now=t.match(/name="version" content="(\d+)"/)?.[1];
+  if(now&&+now>+mine&&!pending&&!sharedText&&!busy&&!document.querySelector('dialog[open]')&&sessionStorage.getItem('v')!==now){sessionStorage.setItem('v',now);location.replace(location.pathname+'?v='+now)}
+}catch{}})();
 // Pick up memes saved elsewhere when the page comes back into view.
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&token&&loaded&&!demo&&!busy&&!$('edit').open)line=line.then(async()=>put(await load())).catch(()=>{})});
 }
