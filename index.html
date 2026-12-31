@@ -63,8 +63,8 @@ h1{font-size:26px;font-weight:800;line-height:1.1}
 <style>
 dialog{width:100%;max-width:none;height:100dvh;max-height:none;margin:0;border:0;padding:0 16px calc(24px + env(safe-area-inset-bottom));background:var(--bg);color:var(--ink);overflow:auto;overscroll-behavior:contain}
 dialog::backdrop{background:#000b}
-#setup{height:auto;margin:auto;width:calc(100% - 32px);max-width:440px;border-radius:22px;padding:22px}
-@media(min-width:700px){#edit,#view{height:auto;max-height:92dvh;max-width:520px;margin:auto;border-radius:22px}}
+#setup{height:fit-content;margin:auto;width:calc(100% - 32px);max-width:440px;border-radius:22px;padding:22px}
+@media(min-width:700px){#edit,#view{height:fit-content;max-height:92dvh;max-width:520px;margin:auto;border-radius:22px}}
 .bar{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 -16px;padding:max(10px,env(safe-area-inset-top)) 12px 10px;background:var(--bg)}
 h2{font-size:18px;font-weight:700}
 #setup h2{font-size:24px;margin-bottom:10px}#setup p{margin-bottom:14px}#setup a{color:var(--ink);font-weight:700}
